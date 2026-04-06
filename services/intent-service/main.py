@@ -33,6 +33,12 @@ CONFIG_DIR = BASE_DIR / "config"
 INTENT_PATH = CONFIG_DIR / "intent_examples.json"
 RULE_PATH = CONFIG_DIR / "rules.json"
 
+# ============== 本地模型路径 ==============
+# 本地模型目录，相对于 BASE_DIR
+LOCAL_MODEL_DIR = BASE_DIR / "models" / "paraphrase-multilingual-MiniLM-L12-v2"
+# 是否使用本地模型（默认启用）
+USE_LOCAL_MODEL = os.getenv("USE_LOCAL_MODEL", "true").lower() == "true"
+
 # ============== 服务配置 ==============
 SQL_SEMANTICS_URL = os.getenv("SQL_SEMANTICS_URL", "http://localhost:8010")
 
@@ -104,9 +110,15 @@ def load_config_if_changed():
 
     # 3. 第一次才加载模型（后面不再加载）
     if model is None:
-        logger.info(f"🤖 首次加载模型: {MODEL_NAME}")
-        model = SentenceTransformer(MODEL_NAME)
-        logger.info("✅ 模型加载完成")
+        # 优先加载本地模型
+        if USE_LOCAL_MODEL and LOCAL_MODEL_DIR.exists():
+            logger.info(f"🤖 首次加载本地模型: {LOCAL_MODEL_DIR}")
+            model = SentenceTransformer(str(LOCAL_MODEL_DIR))
+            logger.info("✅ 本地模型加载完成")
+        else:
+            logger.info(f"🤖 首次加载在线模型: {MODEL_NAME}")
+            model = SentenceTransformer(MODEL_NAME)
+            logger.info("✅ 在线模型加载完成")
 
     # 4. 重新生成向量库（关键！）
     logger.info("🔢 重新生成向量库...")
@@ -222,10 +234,15 @@ def health_check():
     """健康检查"""
     load_config_if_changed()  # 触发检查
     
+    # 判断模型来源
+    model_source = "local" if (USE_LOCAL_MODEL and LOCAL_MODEL_DIR.exists()) else "online"
+    
     return {
         "status": "healthy",
         "version": "2.1.0-hot",
         "model": MODEL_NAME,
+        "model_source": model_source,
+        "local_model_path": str(LOCAL_MODEL_DIR) if model_source == "local" else None,
         "threshold": SEMANTIC_THRESHOLD,
         "initialized": model is not None,
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -237,8 +254,15 @@ def get_config():
     """获取当前配置"""
     load_config_if_changed()  # 触发检查
     
+    # 判断模型来源
+    model_source = "local" if (USE_LOCAL_MODEL and LOCAL_MODEL_DIR.exists()) else "online"
+    
     return {
         "model": MODEL_NAME,
+        "model_source": model_source,
+        "local_model_path": str(LOCAL_MODEL_DIR) if model_source == "local" else None,
+        "use_local_model": USE_LOCAL_MODEL,
+        "local_model_exists": LOCAL_MODEL_DIR.exists(),
         "threshold": SEMANTIC_THRESHOLD,
         "intent_examples": intent_examples,
         "rules": rule_mapping,

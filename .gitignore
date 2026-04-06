@@ -54,3 +54,17 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Model files (large binary files)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.h5
+*.onnx
+*.pb
+
+# Keep model directory structure but ignore large files
+services/intent-service/models/*/
+!services/intent-service/models/README.md
+!services/intent-service/models/.gitkeep
