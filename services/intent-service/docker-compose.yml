@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  intent-service:
+    build: .
+    ports:
+      - "8002:8002"
+    environment:
+      - INTENT_HOST=0.0.0.0
+      - INTENT_PORT=8002
+      - OLLAMA_BASE_URL=ollama:11434
+      - OLLAMA_MODEL=qwen3:8b
+      - INTENT_CONFIG_PATH=intent_config.json
+    volumes:
+      - ./intent_config.json:/app/intent_config.json:ro
+    depends_on:
+      - ollama
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  ollama_data:
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,177 @@
+{
+  "database_schema": {
+    "tables": {
+      "users": {
+        "columns": {
+          "id": "SERIAL PRIMARY KEY",
+          "name": "VARCHAR(100) NOT NULL",
+          "email": "VARCHAR(255) UNIQUE NOT NULL",
+          "age": "INTEGER",
+          "city": "VARCHAR(100)",
+          "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+          "updated_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+        },
+        "indexes": ["email", "city"],
+        "description": "用户信息表"
+      },
+      "products": {
+        "columns": {
+          "id": "SERIAL PRIMARY KEY",
+          "name": "VARCHAR(200) NOT NULL",
+          "price": "DECIMAL(10,2) NOT NULL",
+          "category": "VARCHAR(100)",
+          "stock": "INTEGER DEFAULT 0",
+          "description": "TEXT",
+          "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+          "updated_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+        },
+        "indexes": ["category", "price"],
+        "description": "产品信息表"
+      },
+      "orders": {
+        "columns": {
+          "id": "SERIAL PRIMARY KEY",
+          "user_id": "INTEGER REFERENCES users(id) ON DELETE CASCADE",
+          "product_id": "INTEGER REFERENCES products(id) ON DELETE CASCADE",
+          "quantity": "INTEGER NOT NULL CHECK (quantity > 0)",
+          "unit_price": "DECIMAL(10,2) NOT NULL",
+          "total_price": "DECIMAL(10,2) NOT NULL",
+          "order_date": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP",
+          "status": "VARCHAR(50) DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled'))",
+          "shipping_address": "TEXT"
+        },
+        "indexes": ["user_id", "product_id", "order_date", "status"],
+        "description": "订单信息表"
+      },
+      "categories": {
+        "columns": {
+          "id": "SERIAL PRIMARY KEY",
+          "name": "VARCHAR(100) UNIQUE NOT NULL",
+          "description": "TEXT",
+          "parent_id": "INTEGER REFERENCES categories(id)",
+          "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+        },
+        "indexes": ["name", "parent_id"],
+        "description": "产品分类表"
+      },
+      "order_items": {
+        "columns": {
+          "id": "SERIAL PRIMARY KEY",
+          "order_id": "INTEGER REFERENCES orders(id) ON DELETE CASCADE",
+          "product_id": "INTEGER REFERENCES products(id) ON DELETE CASCADE",
+          "quantity": "INTEGER NOT NULL CHECK (quantity > 0)",
+          "price": "DECIMAL(10,2) NOT NULL",
+          "created_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+        },
+        "indexes": ["order_id", "product_id"],
+        "description": "订单明细表"
+      }
+    },
+    "relationships": [
+      {
+        "from": "orders.user_id",
+        "to": "users.id",
+        "type": "many-to-one",
+        "description": "订单属于用户"
+      },
+      {
+        "from": "orders.product_id", 
+        "to": "products.id",
+        "type": "many-to-one",
+        "description": "订单关联产品"
+      },
+      {
+        "from": "products.category",
+        "to": "categories.name",
+        "type": "many-to-one",
+        "description": "产品属于分类"
+      },
+      {
+        "from": "categories.parent_id",
+        "to": "categories.id", 
+        "type": "self-reference",
+        "description": "分类的父子关系"
+      }
+    ]
+  },
+  "sql_rules": [
+    "始终使用PostgreSQL语法",
+    "表名和列名使用小写字母和下划线",
+    "字符串值使用单引号包围",
+    "日期时间使用TIMESTAMP类型，默认值使用CURRENT_TIMESTAMP",
+    "避免使用SELECT *，明确指定列名",
+    "使用LIMIT限制查询结果数量",
+    "JOIN操作时明确指定ON条件",
+    "使用参数化查询防止SQL注入",
+    "INSERT语句明确指定列名",
+    "UPDATE语句必须包含WHERE条件",
+    "DELETE语句必须包含WHERE条件",
+    "使用COALESCE处理NULL值",
+    "使用CAST进行类型转换",
+    "使用ILIKE进行不区分大小写的模糊查询",
+    "使用EXISTS而不是IN进行子查询"
+  ],
+  "sql_patterns": {
+    "select_basic": "SELECT {columns} FROM {table} WHERE {condition} LIMIT {limit}",
+    "select_join": "SELECT {columns} FROM {table1} JOIN {table2} ON {join_condition} WHERE {condition}",
+    "insert": "INSERT INTO {table} ({columns}) VALUES ({values})",
+    "update": "UPDATE {table} SET {assignments} WHERE {condition}",
+    "delete": "DELETE FROM {table} WHERE {condition}",
+    "aggregate": "SELECT {aggregate_function}({column}) as {alias} FROM {table} WHERE {condition}",
+    "group_by": "SELECT {columns}, {aggregate_function}({column}) FROM {table} WHERE {condition} GROUP BY {group_columns}",
+    "order_by": "SELECT {columns} FROM {table} WHERE {condition} ORDER BY {order_column} {direction}"
+  },
+  "postgresql_functions": [
+    "NOW()",
+    "CURRENT_TIMESTAMP", 
+    "CURRENT_DATE",
+    "CURRENT_TIME",
+    "AGE(timestamp)",
+    "EXTRACT(field FROM timestamp)",
+    "DATE_TRUNC(unit, timestamp)",
+    "STRING_AGG(expression, delimiter)",
+    "ARRAY_AGG(expression)",
+    "COALESCE(value1, value2, ...)",
+    "NULLIF(value1, value2)",
+    "CAST(expression AS type)",
+    "CONVERT_TYPE(expression, type)",
+    "LENGTH(string)",
+    "UPPER(string)",
+    "LOWER(string)",
+    "TRIM(string)",
+    "SUBSTRING(string FROM start FOR length)",
+    "POSITION(substring IN string)",
+    "REPLACE(string, from, to)",
+    "REGEXP_MATCHES(string, pattern)",
+    "ROUND(numeric, precision)",
+    "CEIL(numeric)",
+    "FLOOR(numeric)",
+    "ABS(numeric)",
+    "RANDOM()",
+    "GENERATE_SERIES(start, stop, step)"
+  ],
+  "query_examples": [
+    {
+      "description": "查询所有用户",
+      "query": "查询所有用户",
+      "sql": "SELECT id, name, email, age, city FROM users ORDER BY created_at DESC LIMIT 100"
+    },
+    {
+      "description": "查询用户订单",
+      "query": "查询某个用户的所有订单",
+      "sql": "SELECT o.id, o.quantity, o.total_price, o.order_date, o.status, p.name as product_name FROM orders o JOIN products p ON o.product_id = p.id WHERE o.user_id = ? ORDER BY o.order_date DESC"
+    },
+    {
+      "description": "统计产品销量",
+      "query": "统计每个产品的总销量",
+      "sql": "SELECT p.name, SUM(o.quantity) as total_quantity, SUM(o.total_price) as total_revenue FROM orders o JOIN products p ON o.product_id = p.id GROUP BY p.id, p.name ORDER BY total_revenue DESC"
+    },
+    {
+      "description": "查找高价产品",
+      "query": "查找价格大于100的产品",
+      "sql": "SELECT id, name, price, category, stock FROM products WHERE price > 100 ORDER BY price DESC"
+    }
+  ],
+  "version": "1.0",
+  "last_updated": "2026-04-02"
+}

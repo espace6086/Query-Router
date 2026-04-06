@@ -1,0 +1,161 @@
+{
+  "database_schema": {
+    "tables": {
+      "cadre_import_baseinfo_gb": {
+        "columns": {
+          "pk_cadrestable_base": "VARCHAR PRIMARY KEY",
+          "pk_psndoc": "VARCHAR",
+          "name": "VARCHAR",
+          "gender": "VARCHAR",
+          "birthmonth": "VARCHAR",
+          "presentposition": "VARCHAR",
+          "deptname": "VARCHAR",
+          "job": "VARCHAR",
+          "mobile": "VARCHAR",
+          "email": "VARCHAR",
+          "nation": "VARCHAR",
+          "nativeplace": "VARCHAR",
+          "birthplace": "VARCHAR",
+          "joinpartytimes": "VARCHAR",
+          "joinworktimes": "VARCHAR",
+          "health": "VARCHAR",
+          "maritalstatus": "VARCHAR",
+          "technicalposition": "VARCHAR",
+          "technicalpositiondate": "VARCHAR",
+          "highesteducation": "VARCHAR",
+          "highestdegree": "VARCHAR",
+          "graduatedate": "VARCHAR",
+          "graduateschool": "VARCHAR",
+          "major": "VARCHAR",
+          "photo": "VARCHAR",
+          "pk_org": "VARCHAR",
+          "orgname": "VARCHAR",
+          "pk_dept": "VARCHAR",
+          "pk_job": "VARCHAR",
+          "jobrank": "VARCHAR",
+          "jobrankdate": "VARCHAR",
+          "jobtype": "VARCHAR",
+          "jobstatus": "VARCHAR",
+          "cadretype": "VARCHAR",
+          "cadrestatus": "VARCHAR",
+          "cadrelevel": "VARCHAR",
+          "cadreleveldate": "VARCHAR",
+          "isreserve": "VARCHAR",
+          "creationtime": "VARCHAR",
+          "modifier": "VARCHAR",
+          "modifiedtime": "VARCHAR"
+        },
+        "description": "干部基本信息表"
+      },
+      "cadre_import_annualassesment_gb": {
+        "columns": {
+          "pk_psndoc_sub": "VARCHAR PRIMARY KEY",
+          "pk_cadrestable_base": "VARCHAR",
+          "pk_psndoc": "VARCHAR",
+          "occurredtime": "VARCHAR",
+          "kh_content": "TEXT",
+          "kh_result": "VARCHAR",
+          "kh_org": "VARCHAR",
+          "recordnum": "INTEGER",
+          "ts": "VARCHAR",
+          "creationtime": "VARCHAR",
+          "creator": "VARCHAR",
+          "modifiedtime": "VARCHAR",
+          "modifier": "VARCHAR"
+        },
+        "description": "干部年度考核表"
+      },
+      "cadre_import_family_gb": {
+        "columns": {
+          "pk_psndoc_sub": "VARCHAR PRIMARY KEY",
+          "pk_cadrestable_base": "VARCHAR",
+          "pk_psndoc": "VARCHAR",
+          "appellation": "VARCHAR",
+          "name": "VARCHAR",
+          "age": "VARCHAR",
+          "political": "VARCHAR",
+          "workingunitjob": "VARCHAR",
+          "recordnum": "INTEGER",
+          "ts": "VARCHAR",
+          "creationtime": "VARCHAR",
+          "creator": "VARCHAR",
+          "modifiedtime": "VARCHAR",
+          "modifier": "VARCHAR"
+        },
+        "description": "干部家庭成员表"
+      },
+      "cadre_import_resumeinfo_gb": {
+        "columns": {
+          "pk_psndoc_sub": "VARCHAR PRIMARY KEY",
+          "pk_cadrestable_base": "VARCHAR",
+          "pk_psndoc": "VARCHAR",
+          "starttime": "VARCHAR",
+          "endtime": "VARCHAR",
+          "company": "VARCHAR",
+          "job": "VARCHAR",
+          "content": "TEXT",
+          "recordnum": "INTEGER",
+          "ts": "VARCHAR",
+          "creationtime": "VARCHAR",
+          "creator": "VARCHAR",
+          "modifiedtime": "VARCHAR",
+          "modifier": "VARCHAR"
+        },
+        "description": "干部履历信息表"
+      },
+      "cadre_import_rewardpunishment_gb": {
+        "columns": {
+          "pk_psndoc_sub": "VARCHAR PRIMARY KEY",
+          "pk_cadrestable_base": "VARCHAR",
+          "pk_psndoc": "VARCHAR",
+          "occurredtime": "VARCHAR",
+          "jc_content": "TEXT",
+          "recordnum": "INTEGER",
+          "ts": "VARCHAR",
+          "creationtime": "VARCHAR",
+          "pk_psndoc": "VARCHAR"
+        },
+        "description": "干部奖惩信息表"
+      }
+    },
+    "relationships": [
+      {
+        "from": "cadre_import_annualassesment_gb.pk_cadrestable_base",
+        "to": "cadre_import_baseinfo_gb.pk_cadrestable_base",
+        "type": "many-to-one",
+        "description": "考核记录关联干部"
+      },
+      {
+        "from": "cadre_import_family_gb.pk_cadrestable_base",
+        "to": "cadre_import_baseinfo_gb.pk_cadrestable_base",
+        "type": "many-to-one",
+        "description": "家庭成员关联干部"
+      },
+      {
+        "from": "cadre_import_resumeinfo_gb.pk_cadrestable_base",
+        "to": "cadre_import_baseinfo_gb.pk_cadrestable_base",
+        "type": "many-to-one",
+        "description": "履历信息关联干部"
+      },
+      {
+        "from": "cadre_import_rewardpunishment_gb.pk_cadrestable_base",
+        "to": "cadre_import_baseinfo_gb.pk_cadrestable_base",
+        "type": "many-to-one",
+        "description": "奖惩记录关联干部"
+      }
+    ]
+  },
+  "sql_rules": [
+    "始终使用PostgreSQL语法",
+    "表名使用实际的表名: cadre_import_baseinfo_gb, cadre_import_annualassesment_gb, cadre_import_family_gb, cadre_import_resumeinfo_gb, cadre_import_rewardpunishment_gb",
+    "字符串值使用单引号包围",
+    "使用JOIN查询关联表",
+    "对于年龄查询，使用birthmonth字段计算",
+    "对于模糊查询，使用LIKE操作符",
+    "对于统计查询，使用COUNT、SUM等聚合函数",
+    "始终使用LIMIT限制返回行数，默认100条",
+    "避免使用SELECT *，明确列出需要的列"
+  ],
+  "version": "1.1.0",
+  "description": "干部管理系统SQL生成配置"
+}

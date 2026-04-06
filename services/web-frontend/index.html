@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能查询系统 - Query Router</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .example-tag {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .results-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .result-card h3 .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .intent-card h3 .icon { background: #e3f2fd; }
+        .semantics-card h3 .icon { background: #fff3e0; }
+        .sql-card h3 .icon { background: #f3e5f5; }
+        .result-card.data-card h3 .icon { background: #e8f5e9; }
+
+        .log-content {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .log-level {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .log-level.info { background: #e3f2fd; color: #1976d2; }
+        .log-level.success { background: #e8f5e9; color: #388e3c; }
+        .log-level.error { background: #ffebee; color: #d32f2f; }
+        .log-level.warning { background: #fff3e0; color: #f57c00; }
+
+        .sql-code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .sql-keyword { color: #ff79c6; }
+        .sql-string { color: #f1fa8c; }
+        .sql-number { color: #bd93f9; }
+        .sql-comment { color: #6272a4; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-badge.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-badge.processing {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 服务调用链样式 */
+        .chain-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chain-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.2em;
+        }
+
+        .chain-section h3 .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: #e8f5e9;
+        }
+
+        .service-chain {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .service-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 20px;
+            border-radius: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            min-width: 120px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .service-node.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+
+        .service-node.completed {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .service-node.error {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .service-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .service-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .service-status {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .arrow {
+            font-size: 24px;
+            color: #ccc;
+            transition: all 0.3s;
+        }
+
+        .arrow.active {
+            color: #667eea;
+            animation: arrowFlow 1s infinite;
+        }
+
+        @keyframes arrowFlow {
+            0%, 100% { opacity: 0.5; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(5px); }
+        }
+
+        .chain-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .chain-detail-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .chain-detail-card h4 {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chain-detail-card pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .chain-logs {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .chain-log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chain-log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .chain-log-time {
+            color: #666;
+            min-width: 70px;
+        }
+
+        .chain-log-service {
+            color: #667eea;
+            min-width: 100px;
+            font-weight: bold;
+        }
+
+        .chain-log-level {
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .chain-log-level.info { color: #4fc3f7; }
+        .chain-log-level.success { color: #81c784; }
+        .chain-log-level.error { color: #e57373; }
+        .chain-log-level.warning { color: #ffb74d; }
+
+        .chain-log-message {
+            color: #e0e0e0;
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .service-chain {
+                flex-direction: column;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 智能查询系统</h1>
+            <p>自然语言 → 意图识别 → SQL生成 → 数据查询</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="queryInput" 
+                    placeholder="请输入您的查询问题，例如：查询所有用户？"
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="btn btn-primary" id="submitBtn" onclick="executeQuery()">
+                    <span>🚀</span>
+                    <span>执行查询</span>
+                </button>
+            </div>
+            <div class="examples">
+                <span class="example-tag" onclick="setQuery('查询所有用户？')">查询所有用户</span>
+                <span class="example-tag" onclick="setQuery('查询年龄大于30岁的干部？')">查询年龄大于30岁的干部</span>
+                <span class="example-tag" onclick="setQuery('统计干部总数？')">统计干部总数</span>
+                <span class="example-tag" onclick="setQuery('查询邱自贡的家庭成员？')">查询家庭成员</span>
+                <span class="example-tag" onclick="setQuery('查询2024年考核优秀的干部？')">查询年度考核</span>
+            </div>
+        </div>
+
+        <!-- 服务调用链可视化 -->
+        <div class="chain-section" id="chainSection" style="display: none;">
+            <h3>
+                <span class="icon">🔗</span>
+                <span>服务调用链</span>
+            </h3>
+            
+            <!-- 服务节点流程图 -->
+            <div class="service-chain" id="serviceChain">
+                <div class="service-node" id="node-gateway" data-service="gateway">
+                    <span class="service-icon">🌐</span>
+                    <span class="service-name">API Gateway</span>
+                    <span class="service-status">等待中</span>
+                </div>
+                <span class="arrow" id="arrow-1">→</span>
+                <div class="service-node" id="node-intent" data-service="intent">
+                    <span class="service-icon">🎯</span>
+                    <span class="service-name">意图识别</span>
+                    <span class="service-status">等待中</span>
+                </div>
+                <span class="arrow" id="arrow-2">→</span>
+                <div class="service-node" id="node-sql-gen" data-service="sql-gen">
+                    <span class="service-icon">📝</span>
+                    <span class="service-name">SQL生成</span>
+                    <span class="service-status">等待中</span>
+                </div>
+                <span class="arrow" id="arrow-3">→</span>
+                <div class="service-node" id="node-sql-exec" data-service="sql-exec">
+                    <span class="service-icon">🗄️</span>
+                    <span class="service-name">SQL执行</span>
+                    <span class="service-status">等待中</span>
+                </div>
+            </div>
+
+            <!-- 调用详情 -->
+            <div class="chain-details" id="chainDetails">
+                <div class="chain-detail-card" id="inputCard" style="display: none;">
+                    <h4>📥 输入数据</h4>
+                    <pre id="inputData">{}</pre>
+                </div>
+                <div class="chain-detail-card" id="outputCard" style="display: none;">
+                    <h4>📤 输出数据</h4>
+                    <pre id="outputData">{}</pre>
+                </div>
+            </div>
+
+            <!-- 服务日志 -->
+            <div style="margin-top: 20px;">
+                <h4 style="margin-bottom: 10px; color: #666; font-size: 14px;">📋 服务运行日志</h4>
+                <div class="chain-logs" id="chainLogs">
+                    <div style="color: #666; text-align: center; padding: 20px;">等待开始...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="result-card intent-card">
+                <h3>
+                    <span class="icon">🎯</span>
+                    <span>意图识别日志 (intent-service)</span>
+                    <span class="status-badge processing" id="intentStatus" style="margin-left: auto; display: none;">
+                        <span class="loading"></span>
+                        处理中
+                    </span>
+                </h3>
+                <div class="log-content" id="intentLog">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        </svg>
+                        <p>intent-service 日志将在这里显示</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card semantics-card">
+                <h3>
+                    <span class="icon">🔍</span>
+                    <span>SQL语义理解日志 (sql-query-service)</span>
+                    <span class="status-badge processing" id="semanticsStatus" style="margin-left: auto; display: none;">
+                        <span class="loading"></span>
+                        分析中
+                    </span>
+                </h3>
+                <div class="log-content" id="sqlQueryLog">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                        </svg>
+                        <p>sql-query-service 日志将在这里显示</p>
+                    </div>
+                </div>
+                <div id="semanticsContent" style="margin-top: 10px;">
+                    <!-- 语义理解结果摘要 -->
+                </div>
+            </div>
+
+            <div class="result-card sql-card">
+                <h3>
+                    <span class="icon">📝</span>
+                    <span>SQL执行日志 (sql-service)</span>
+                    <span class="status-badge processing" id="sqlStatus" style="margin-left: auto; display: none;">
+                        <span class="loading"></span>
+                        执行中
+                    </span>
+                </h3>
+                <div class="log-content" id="sqlServiceLog">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                        <p>sql-service 日志将在这里显示</p>
+                    </div>
+                </div>
+                <div id="sqlContent" style="margin-top: 10px;">
+                    <!-- SQL语句显示 -->
+                </div>
+            </div>
+
+            <div class="result-card data-card" style="grid-column: 1 / -1;">
+                <h3>
+                    <span class="icon">📊</span>
+                    <span>查询结果</span>
+                    <span class="status-badge processing" id="resultStatus" style="margin-left: auto; display: none;">
+                        <span class="loading"></span>
+                        执行中
+                    </span>
+                </h3>
+                <div id="resultContent">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <p>查询结果将在这里显示</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 使用 API 网关地址（统一入口）
+        const CONFIG = {
+            gateway: 'http://localhost:8000',
+            intentService: 'http://localhost:8000/api/v1/intent',
+            sqlGeneratorService: 'http://localhost:8000/api/v1/sql-generator',
+            sqlExecutorService: 'http://localhost:8000/api/v1/sql-query'
+        };
+
+        // 服务调用链管理器
+        const ServiceChain = {
+            currentStep: 0,
+            steps: ['gateway', 'intent', 'sql-gen', 'sql-exec'],
+            stepNames: {
+                'gateway': 'API Gateway',
+                'intent': '意图识别',
+                'sql-gen': 'SQL生成',
+                'sql-exec': 'SQL执行'
+            },
+
+            reset() {
+                this.currentStep = 0;
+                // 显示调用链区域
+                const chainSection = document.getElementById('chainSection');
+                if (chainSection) {
+                    chainSection.style.display = 'block';
+                }
+                
+                // 重置所有节点
+                this.steps.forEach((step, index) => {
+                    const node = document.getElementById(`node-${step}`);
+                    if (node) {
+                        node.className = 'service-node';
+                        const statusEl = node.querySelector('.service-status');
+                        if (statusEl) {
+                            statusEl.textContent = '等待中';
+                        }
+                    }
+                    
+                    // 重置箭头
+                    if (index < this.steps.length - 1) {
+                        const arrow = document.getElementById(`arrow-${index + 1}`);
+                        if (arrow) {
+                            arrow.className = 'arrow';
+                        }
+                    }
+                });
+
+                // 清空日志
+                const chainLogs = document.getElementById('chainLogs');
+                if (chainLogs) {
+                    chainLogs.innerHTML = '';
+                }
+                const inputCard = document.getElementById('inputCard');
+                if (inputCard) {
+                    inputCard.style.display = 'none';
+                }
+                const outputCard = document.getElementById('outputCard');
+                if (outputCard) {
+                    outputCard.style.display = 'none';
+                }
+                
+                this.addLog('system', '开始新的查询流程', 'info');
+            },
+
+            activateStep(stepName) {
+                const stepIndex = this.steps.indexOf(stepName);
+                if (stepIndex === -1) return;
+
+                // 激活当前步骤
+                const currentNode = document.getElementById(`node-${stepName}`);
+                if (!currentNode) {
+                    console.error(`DEBUG: 找不到节点 node-${stepName}`);
+                    return;
+                }
+                
+                // 重置所有类，然后添加 active
+                currentNode.className = 'service-node';
+                currentNode.style.animation = '';
+                currentNode.classList.add('active');
+                
+                const statusEl = currentNode.querySelector('.service-status');
+                if (statusEl) {
+                    statusEl.textContent = '处理中...';
+                }
+
+                // 激活箭头
+                if (stepIndex > 0) {
+                    const arrow = document.getElementById(`arrow-${stepIndex}`);
+                    if (arrow) {
+                        arrow.className = 'arrow active';
+                    }
+                }
+
+                this.currentStep = stepIndex;
+                console.log(`DEBUG: ${stepName} 步骤激活`);
+                this.addLog(stepName, `开始执行: ${this.stepNames[stepName]}`, 'info');
+            },
+
+            completeStep(stepName, success = true, duration = null) {
+                const node = document.getElementById(`node-${stepName}`);
+                if (!node) {
+                    console.error(`DEBUG: 找不到节点 node-${stepName}`);
+                    return;
+                }
+                
+                // 移除 active 类并添加 completed/error 类
+                node.classList.remove('active');
+                node.classList.remove('completed');
+                node.classList.remove('error');
+                node.classList.add(success ? 'completed' : 'error');
+                
+                // 移除动画样式
+                node.style.animation = 'none';
+                
+                let statusText = success ? '已完成' : '错误';
+                if (duration !== null && duration !== undefined) {
+                    statusText += ` (${duration}s)`;
+                }
+                
+                const statusEl = node.querySelector('.service-status');
+                if (statusEl) {
+                    statusEl.textContent = statusText;
+                } else {
+                    console.error(`DEBUG: 找不到 service-status 元素在 node-${stepName}`);
+                }
+                
+                console.log(`DEBUG: ${stepName} 步骤完成，状态: ${success ? 'completed' : 'error'}`);
+                this.addLog(stepName, `${this.stepNames[stepName]} ${success ? '完成' : '失败'}`, success ? 'success' : 'error');
+            },
+
+            showData(type, data) {
+                const card = document.getElementById(type === 'input' ? 'inputCard' : 'outputCard');
+                const pre = document.getElementById(type === 'input' ? 'inputData' : 'outputData');
+                card.style.display = 'block';
+                pre.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+            },
+
+            addLog(service, message, level = 'info') {
+                const container = document.getElementById('chainLogs');
+                const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+                
+                // 清除等待提示
+                if (container.querySelector('[style*="text-align: center"]')) {
+                    container.innerHTML = '';
+                }
+
+                const entry = document.createElement('div');
+                entry.className = 'chain-log-entry';
+                entry.innerHTML = `
+                    <span class="chain-log-time">${time}</span>
+                    <span class="chain-log-service">${this.stepNames[service] || service}</span>
+                    <span class="chain-log-level ${level}">${level.toUpperCase()}</span>
+                    <span class="chain-log-message">${message}</span>
+                `;
+                
+                container.appendChild(entry);
+                container.scrollTop = container.scrollHeight;
+            }
+        };
+
+        function setQuery(query) {
+            document.getElementById('queryInput').value = query;
+            document.getElementById('queryInput').focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                executeQuery();
+            }
+        }
+
+        function addLog(containerId, message, level = 'info') {
+            const container = document.getElementById(containerId);
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `
+                <span class="log-time">${time}</span>
+                <span class="log-level ${level}">${level.toUpperCase()}</span>
+                <span>${message}</span>
+            `;
+            
+            // 清除空状态
+            if (container.querySelector('.empty-state')) {
+                container.innerHTML = '';
+            }
+            
+            container.appendChild(logEntry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function highlightSQL(sql) {
+            return sql
+                .replace(/\b(SELECT|FROM|WHERE|AND|OR|INSERT|UPDATE|DELETE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|LIMIT|COUNT|SUM|AVG|MAX|MIN|AS|DISTINCT)\b/gi, '<span class="sql-keyword">$1</span>')
+                .replace(/'([^']*)'/g, '<span class="sql-string">\'$1\'</span>')
+                .replace(/\b(\d+)\b/g, '<span class="sql-number">$1</span>')
+                .replace(/(--.*$)/gm, '<span class="sql-comment">$1</span>');
+        }
+
+        function showLoading(type, show) {
+            const statusEl = document.getElementById(type + 'Status');
+            if (statusEl) {
+                statusEl.style.display = show ? 'inline-flex' : 'none';
+            }
+        }
+
+        async function executeQuery() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) {
+                alert('请输入查询问题');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span><span>处理中...</span>';
+
+            // 清空之前的结果
+            document.getElementById('intentLog').innerHTML = '';
+            document.getElementById('sqlQueryLog').innerHTML = '';
+            document.getElementById('sqlServiceLog').innerHTML = '';
+            document.getElementById('semanticsContent').innerHTML = '';
+            document.getElementById('sqlContent').innerHTML = '';
+            document.getElementById('resultContent').innerHTML = '';
+
+            // 初始化服务调用链
+            ServiceChain.reset();
+
+            let result = null;
+            
+            try {
+                // 使用统一查询接口
+                showLoading('intent', true);
+                showLoading('semantics', true);
+                showLoading('sql', true);
+                showLoading('result', true);
+                
+                // 记录开始时间
+                const startTime = Date.now();
+                
+                // 记录上游参数到 intent-service 日志
+                addLog('intentLog', `[上游参数] 接收查询: "${query}"`, 'info');
+                
+                // 激活 Gateway
+                ServiceChain.activateStep('gateway');
+                ServiceChain.showData('input', { query });
+                
+                await new Promise(resolve => setTimeout(resolve, 300)); // 视觉延迟
+                
+                // 激活意图识别
+                ServiceChain.activateStep('intent');
+                
+                const response = await fetch(`${CONFIG.gateway}/api/v1/query`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                result = await response.json();
+                
+                // 计算执行时长
+                const endTime = Date.now();
+                const duration = ((endTime - startTime) / 1000).toFixed(2);
+                
+                // 完成 Gateway 步骤（显示执行时长）
+                // 注意：即使 result.success 为 false，也要完成 Gateway 步骤，因为请求已经成功处理
+                ServiceChain.completeStep('gateway', true, duration);
+
+                showLoading('intent', false);
+                showLoading('semantics', false);
+                showLoading('sql', false);
+                showLoading('result', false);
+
+                // 显示意图识别结果
+                let intentCompleted = false;
+                console.log('DEBUG: result.intent =', result.intent);
+                
+                try {
+                    if (result.intent) {
+                        const intentWrapper = result.intent;
+                        console.log('DEBUG: intentWrapper =', intentWrapper);
+                        
+                        // API 返回的结构是 { success: true, result: {...} }
+                        const intent = intentWrapper.result || intentWrapper;
+                        console.log('DEBUG: intent =', intent);
+                        
+                        // 检查意图识别是否失败
+                        if (intentWrapper.success === false) {
+                            const errorMsg = intentWrapper.error_message || intentWrapper.error || '意图识别失败';
+                            addLog('intentLog', `[处理失败] ${errorMsg}`, 'error');
+                            ServiceChain.addLog('intent', `识别失败: ${errorMsg}`, 'error');
+                            ServiceChain.completeStep('intent', false);
+                            intentCompleted = true;
+                            document.getElementById('resultContent').innerHTML = `
+                                <div class="empty-state" style="color: #d32f2f;">
+                                    <p>意图识别失败: intent-service：${errorMsg}</p>
+                                </div>
+                            `;
+                            return;
+                        }
+                        
+                        const intentName = intent.intent || 'unknown';
+                        console.log('DEBUG: intentName =', intentName);
+                        
+                        addLog('intentLog', `[处理成功] 识别意图: ${intentName}`, 'success');
+                        ServiceChain.addLog('intent', `识别意图: ${intentName}`, 'info');
+                        if (intent.explanation) {
+                            addLog('intentLog', `[附加信息] ${intent.explanation}`, 'info');
+                        }
+                        // 记录传递给下游的参数
+                        addLog('intentLog', `[下游参数] intent: ${intentName}, confidence: ${intent.confidence || '-'}`, 'info');
+                        // 完成意图识别步骤（显示执行时长）
+                        const intentDuration = intent.processing_time ? intent.processing_time.toFixed(2) : null;
+                        console.log('DEBUG: 完成意图识别步骤，时长:', intentDuration);
+                        ServiceChain.completeStep('intent', true, intentDuration);
+                        intentCompleted = true;
+                    } else {
+                        console.log('DEBUG: result.intent 不存在');
+                    }
+                } catch (e) {
+                    console.error('DEBUG: 意图识别处理出错:', e);
+                }
+                
+                // 如果意图识别步骤还没有完成，则完成它
+                if (!intentCompleted) {
+                    console.log('DEBUG: 兜底完成意图识别步骤');
+                    // 尝试从 result.intent 中获取处理时长
+                    let intentDuration = null;
+                    if (result.intent && result.intent.result && result.intent.result.processing_time) {
+                        intentDuration = result.intent.result.processing_time.toFixed(2);
+                    }
+                    ServiceChain.completeStep('intent', true, intentDuration);
+                }
+
+                // 如果不是查询意图
+                if (result.message && !result.sql) {
+                    addLog('intentLog', `[处理结果] ${result.message}`, 'warning');
+                    ServiceChain.addLog('intent', `${result.message}`, 'warning');
+                    document.getElementById('sqlContent').innerHTML = `
+                        <div class="empty-state">
+                            <p>${result.message}</p>
+                        </div>
+                    `;
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="empty-state">
+                            <p>${result.message}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // 激活 SQL 生成步骤
+                ServiceChain.activateStep('sql-gen');
+                await new Promise(resolve => setTimeout(resolve, 300));
+
+                // 显示SQL语义理解层结果
+                if (result.sql_semantics && result.sql_semantics.success) {
+                    const semantics = result.sql_semantics;
+                    const structure = semantics.semantic_structure;
+                    
+                    let semanticsHTML = `
+                        <div style="background: #f8f9fa; border-radius: 8px; padding: 15px;">
+                            <div style="margin-bottom: 10px;">
+                                <span style="color: #666; font-size: 13px;">查询类型:</span>
+                                <span style="font-weight: 600; color: #667eea; margin-left: 8px;">${structure.query_type}</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span style="color: #666; font-size: 13px;">目标表:</span>
+                                <span style="font-weight: 600; color: #333; margin-left: 8px;">${structure.metadata.target_table || '-'}</span>
+                            </div>
+                    `;
+                    
+                    // 显示目标字段
+                    if (structure.metadata.target_fields && structure.metadata.target_fields.length > 0) {
+                        const fields = structure.metadata.target_fields.map(f => f.field).join(', ');
+                        semanticsHTML += `
+                            <div style="margin-bottom: 10px;">
+                                <span style="color: #666; font-size: 13px;">目标字段:</span>
+                                <span style="font-weight: 600; color: #333; margin-left: 8px;">${fields}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    // 显示聚合信息
+                    if (structure.metadata.aggregation) {
+                        semanticsHTML += `
+                            <div style="margin-bottom: 10px;">
+                                <span style="color: #666; font-size: 13px;">聚合操作:</span>
+                                <span style="font-weight: 600; color: #333; margin-left: 8px;">${structure.metadata.aggregation}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    // 显示条件
+                    if (structure.metadata.conditions && structure.metadata.conditions.length > 0) {
+                        const conditions = structure.metadata.conditions.map(c => 
+                            `${c.field_cn} ${c.operator} ${c.value}`
+                        ).join(', ');
+                        semanticsHTML += `
+                            <div style="margin-bottom: 10px;">
+                                <span style="color: #666; font-size: 13px;">查询条件:</span>
+                                <span style="font-weight: 600; color: #333; margin-left: 8px;">${conditions}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    // 显示校验结果
+                    if (semantics.validation) {
+                        const validation = semantics.validation;
+                        const validationColor = validation.is_valid ? '#4caf50' : '#ff9800';
+                        const validationIcon = validation.is_valid ? '✅' : '⚠️';
+                        semanticsHTML += `
+                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #ddd;">
+                                <span style="color: #666; font-size: 13px;">约束校验:</span>
+                                <span style="font-weight: 600; color: ${validationColor}; margin-left: 8px;">${validationIcon} ${validation.is_valid ? '通过' : '有警告'}</span>
+                                ${validation.summary.error_count > 0 ? `<span style="color: #d32f2f; margin-left: 10px; font-size: 12px;">(${validation.summary.error_count} 个错误)</span>` : ''}
+                                ${validation.summary.warning_count > 0 ? `<span style="color: #ff9800; margin-left: 10px; font-size: 12px;">(${validation.summary.warning_count} 个警告)</span>` : ''}
+                            </div>
+                        `;
+                    }
+                    
+                    semanticsHTML += '</div>';
+                    
+                    document.getElementById('semanticsContent').innerHTML = semanticsHTML;
+                    
+                    // 记录到 sql-query-service 日志
+                    addLog('sqlQueryLog', `[上游参数] 接收意图: ${result.intent?.intent || '-'}`, 'info');
+                    addLog('sqlQueryLog', `[处理成功] 语义理解完成 - 类型: ${structure.query_type}, 表: ${structure.metadata.target_table || '-'}`, 'success');
+                    addLog('sqlQueryLog', `[下游参数] 生成SQL: ${result.sql || '-'}`, 'info');
+                    ServiceChain.addLog('sql-gen', `语义理解: ${structure.query_type}`, 'success');
+                } else if (result.sql_semantics && !result.sql_semantics.success) {
+                    document.getElementById('semanticsContent').innerHTML = `
+                        <div style="color: #d32f2f; padding: 15px; background: #ffebee; border-radius: 8px;">
+                            <strong>SQL语义理解失败</strong><br>
+                            <span style="font-size: 13px; margin-top: 5px; display: block;">${result.sql_semantics.error || '未知错误'}</span>
+                        </div>
+                    `;
+                    addLog('sqlQueryLog', `[上游参数] 接收意图: ${result.intent?.intent || '-'}`, 'info');
+                    addLog('sqlQueryLog', `[处理失败] ${result.sql_semantics.error || '未知错误'}`, 'error');
+                    ServiceChain.addLog('sql-gen', `语义理解失败: ${result.sql_semantics.error || '未知错误'}`, 'error');
+                } else {
+                    document.getElementById('semanticsContent').innerHTML = `
+                        <div class="empty-state">
+                            <p>未获取到SQL语义理解结果</p>
+                        </div>
+                    `;
+                }
+                
+                // 显示SQL（必须显示完整的SQL）
+                if (result.sql) {
+                    document.getElementById('sqlContent').innerHTML = `
+                        <div class="sql-code">${highlightSQL(result.sql)}</div>
+                        ${result.sql_explanation ? `<div style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px; font-size: 14px;"><strong>说明:</strong> ${result.sql_explanation}</div>` : ''}
+                    `;
+                    addLog('sqlQueryLog', `[处理结果] SQL生成成功`, 'success');
+                    ServiceChain.addLog('sql-gen', 'SQL生成成功', 'success');
+                    ServiceChain.showData('output', { sql: result.sql, explanation: result.sql_explanation });
+                } else if (result.error) {
+                    // SQL生成失败
+                    document.getElementById('sqlContent').innerHTML = `
+                        <div class="empty-state" style="color: #d32f2f;">
+                            <p>SQL生成失败: ${result.error}</p>
+                        </div>
+                    `;
+                    addLog('sqlQueryLog', `[处理失败] SQL生成失败: ${result.error}`, 'error');
+                    ServiceChain.addLog('sql-gen', `SQL生成失败: ${result.error}`, 'error');
+                }
+                
+                // 完成 SQL 生成步骤（SQL生成没有单独的时长，显示为 null）
+                ServiceChain.completeStep('sql-gen', !result.error, null);
+
+                // 激活 SQL 执行步骤
+                ServiceChain.activateStep('sql-exec');
+                await new Promise(resolve => setTimeout(resolve, 300));
+
+                // 显示查询结果或执行错误
+                // 支持两种错误格式：execution_error (旧格式) 和 error (新格式)
+                const execError = result.execution_error || result.error;
+                
+                // 记录到 sql-service 日志
+                addLog('sqlServiceLog', `[上游参数] 接收SQL: ${result.sql || '-'}`, 'info');
+                
+                if (execError) {
+                    // SQL执行出错，显示错误信息（这是正常的）
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="sql-code" style="background: #fff3e0; color: #e65100; border-left: 4px solid #e65100;">
+                            <strong>SQL执行结果（数据库错误）:</strong><br>
+                            <pre style="white-space: pre-wrap; margin-top: 10px; font-family: monospace;">${execError}</pre>
+                        </div>
+                    `;
+                    addLog('sqlServiceLog', `[处理失败] 数据库错误: ${execError.substring(0, 200)}...`, 'error');
+                    addLog('sqlServiceLog', `[下游参数] 返回错误信息给上游`, 'info');
+                    ServiceChain.addLog('sql-exec', `执行错误: ${execError.substring(0, 100)}...`, 'warning');
+                    // 完成 SQL 执行步骤（显示执行时长，即使失败也显示）
+                    const execDuration = result.execution_time ? result.execution_time.toFixed(3) : null;
+                    ServiceChain.completeStep('sql-exec', false, execDuration);
+                } else if (result.data) {
+                    const data = result.data;
+                    const columns = result.columns;
+                    
+                    if (data && data.length > 0) {
+                        let tableHTML = '<table class="data-table"><thead><tr>';
+                        columns.forEach(col => {
+                            tableHTML += `<th>${col}</th>`;
+                        });
+                        tableHTML += '</tr></thead><tbody>';
+                        
+                        data.forEach(row => {
+                            tableHTML += '<tr>';
+                            columns.forEach(col => {
+                                let value = row[col];
+                                if (value === null || value === undefined) value = '-';
+                                if (typeof value === 'object') value = JSON.stringify(value);
+                                tableHTML += `<td>${value}</td>`;
+                            });
+                            tableHTML += '</tr>';
+                        });
+                        tableHTML += '</tbody></table>';
+                        
+                        document.getElementById('resultContent').innerHTML = `
+                            ${tableHTML}
+                            <div class="metrics">
+                                <div class="metric">
+                                    <div class="metric-value">${result.row_count}</div>
+                                    <div class="metric-label">返回行数</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-value">${columns.length}</div>
+                                    <div class="metric-label">列数</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-value">${result.execution_time?.toFixed(3) || '-'}s</div>
+                                    <div class="metric-label">执行时间</div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        addLog('sqlServiceLog', `[处理成功] SQL执行成功，返回 ${result.row_count} 行数据`, 'success');
+                        addLog('sqlServiceLog', `[下游参数] 返回数据: ${result.row_count} 行, ${columns.length} 列`, 'info');
+                        ServiceChain.addLog('sql-exec', `执行成功，返回 ${result.row_count} 行数据`, 'success');
+                    } else {
+                        document.getElementById('resultContent').innerHTML = `
+                            <div class="empty-state">
+                                <p>查询成功，但没有返回数据</p>
+                            </div>
+                        `;
+                        addLog('sqlServiceLog', `[处理成功] SQL执行成功，但没有返回数据`, 'success');
+                        addLog('sqlServiceLog', `[下游参数] 返回空结果`, 'info');
+                        ServiceChain.addLog('sql-exec', '执行成功，无数据返回', 'warning');
+                    }
+                    // 完成 SQL 执行步骤（显示执行时长）
+                    const execDurationSuccess = result.execution_time ? result.execution_time.toFixed(3) : null;
+                    ServiceChain.completeStep('sql-exec', true, execDurationSuccess);
+                } else if (result.sql && !(result.execution_error || result.error)) {
+                    // SQL生成成功但执行状态未知
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="empty-state">
+                            <p>等待SQL执行结果...</p>
+                        </div>
+                    `;
+                    addLog('sqlServiceLog', `[等待] 等待SQL执行结果...`, 'info');
+                    ServiceChain.addLog('sql-exec', '等待执行结果...', 'info');
+                } else if (result.sql && (result.execution_error || result.error)) {
+                    // SQL生成成功但执行出错（已经被前面的逻辑处理过，这里只是兜底）
+                    addLog('sqlServiceLog', `[处理失败] SQL执行出错`, 'error');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                addLog('sqlServiceLog', `[系统错误] ${error.message}`, 'error');
+                
+                // 即使出错也清空加载状态
+                showLoading('intent', false);
+                showLoading('semantics', false);
+                showLoading('sql', false);
+                showLoading('result', false);
+                
+                // 显示错误信息
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="empty-state" style="color: #d32f2f;">
+                        <p>系统错误: api-gateway：${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🚀</span><span>执行查询</span>';
+            }
+        }
+    </script>
+</body>
+</html>

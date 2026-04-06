@@ -1,0 +1,90 @@
+{
+  "EmployeeAssistant": {
+    "salary_query": {
+      "keywords": ["工资", "薪资", "工资条", "发多少钱", "月薪", "薪水", "收入"],
+      "priority": 2
+    },
+    "leave_apply": {
+      "keywords": ["请假", "年假", "调休", "病假", "事假", "休假", "请假申请"],
+      "priority": 2
+    },
+    "certificate": {
+      "keywords": ["证明", "在职证明", "收入证明", "工作证明", "离职证明", "打印证明"],
+      "priority": 1
+    },
+    "welfare": {
+      "keywords": ["社保", "公积金", "福利", "体检", "五险一金", "医保", "社保查询"],
+      "priority": 1
+    },
+    "process": {
+      "keywords": ["离职", "报销", "入职", "合同", "转正", "流程", "手续"],
+      "priority": 1
+    }
+  },
+  "HROfficeAssistant": {
+    "staff_info": {
+      "keywords": ["员工信息", "花名册", "员工档案", "入职时间", "员工列表", "查看员工"],
+      "priority": 2
+    },
+    "attendance": {
+      "keywords": ["考勤", "打卡", "迟到", "出勤", "考勤统计", "考勤汇总", "考勤异常"],
+      "priority": 2
+    },
+    "performance": {
+      "keywords": ["绩效", "考核", "打分", "绩效评估", "绩效考核", "考核结果", "绩效申诉"],
+      "priority": 2
+    },
+    "payroll": {
+      "keywords": ["薪资核算", "算工资", "发薪", "人力成本", "工资核算", "薪酬", "成本统计"],
+      "priority": 1
+    },
+    "policy": {
+      "keywords": ["制度", "员工手册", "合规", "规定", "政策", "规章", "守则"],
+      "priority": 1
+    }
+  },
+  "RecruitmentAssistant": {
+    "resume_filter": {
+      "keywords": ["筛选简历", "简历匹配", "候选人", "简历初筛", "人才筛选", "简历筛选"],
+      "priority": 2
+    },
+    "interview": {
+      "keywords": ["面试", "安排面试", "面试通知", "面试官", "面试评价", "面试时间", "面试反馈"],
+      "priority": 2
+    },
+    "offer": {
+      "keywords": ["offer", "录用", "录用通知", "offer审批", "入职通知", "offer发送"],
+      "priority": 2
+    },
+    "channel": {
+      "keywords": ["招聘渠道", "渠道效果", "渠道分析", "渠道统计", "招聘效果"],
+      "priority": 1
+    },
+    "candidate": {
+      "keywords": ["候选人", "跟进候选人", "候选人管理", "联系候选人", "人才库"],
+      "priority": 1
+    }
+  },
+  "DecisionAssistant": {
+    "manpower_analysis": {
+      "keywords": ["人力成本", "人效", "编制", "人力结构", "成本分析", "人力分析", "部门人效"],
+      "priority": 2
+    },
+    "turnover_analysis": {
+      "keywords": ["离职率", "流失", "离职分析", "人员流失", "离职统计", "流失预警", "离职原因"],
+      "priority": 2
+    },
+    "org_analysis": {
+      "keywords": ["组织架构", "组织分析", "部门分布", "组织优化", "架构分析", "组织效率"],
+      "priority": 1
+    },
+    "budget": {
+      "keywords": ["预算", "人力预算", "规划", "人头规划", "成本预算", "招聘计划", "编制规划"],
+      "priority": 1
+    },
+    "risk": {
+      "keywords": ["风险", "劳动风险", "合规", "风险预警", "风险排查", "法律风险", "用工合规"],
+      "priority": 1
+    }
+  }
+}

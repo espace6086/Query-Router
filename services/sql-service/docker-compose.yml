@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  sql-service:
+    build: .
+    ports:
+      - "8004:8004"
+    environment:
+      - SQL_HOST=0.0.0.0
+      - SQL_PORT=8004
+      - OLLAMA_BASE_URL=ollama:11434
+      - OLLAMA_MODEL=qwen3:8b
+      - SQL_CONFIG_PATH=sql_config.json
+      - OLLAMA_TIMEOUT=30
+      - OLLAMA_MAX_TOKENS=500
+      - OLLAMA_TEMPERATURE=0.1
+      - OLLAMA_TOP_P=0.9
+    volumes:
+      - ./sql_config.json:/app/sql_config.json:ro
+    depends_on:
+      - ollama
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  ollama_data:
+
+networks:
+  app-network:
+    driver: bridge

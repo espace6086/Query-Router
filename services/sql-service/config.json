@@ -1,0 +1,22 @@
+{
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "postgres",
+    "user": "postgres",
+    "password": "postgres",
+    "sslmode": "prefer",
+    "connect_timeout": 10,
+    "application_name": "sql-service",
+    "pool_size": 5
+  },
+  "ollama": {
+    "base_url": "localhost:11434",
+    "model": "sqlcoder:7b",
+    "timeout": 60,
+    "max_tokens": 500,
+    "temperature": 0.1,
+    "top_p": 0.9
+  },
+  "version": "2.0.0"
+}

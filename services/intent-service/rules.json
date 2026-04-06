@@ -1,0 +1,30 @@
+{
+  "EmployeeAssistant": {
+    "salary_query": ["工资", "工资条", "个税", "薪资"],
+    "leave_apply": ["请假", "年假", "调休", "事假", "病假"],
+    "certificate": ["证明", "在职证明", "收入证明"],
+    "welfare": ["公积金", "社保", "福利", "体检"],
+    "process": ["离职", "入职", "报销", "合同"]
+  },
+  "HROfficeAssistant": {
+    "staff_info": ["员工信息", "档案", "花名册"],
+    "attendance": ["考勤", "打卡", "迟到"],
+    "performance": ["绩效", "考核", "打分"],
+    "payroll": ["核算", "发薪", "薪资成本"],
+    "policy": ["制度", "手册", "合规"]
+  },
+  "RecruitmentAssistant": {
+    "resume_filter": ["简历", "筛选", "候选人"],
+    "interview": ["面试", "安排", "面试通知"],
+    "offer": ["offer"],
+    "channel": ["渠道效果"],
+    "candidate": ["跟进候选人"]
+  },
+  "DecisionAssistant": {
+    "manpower_analysis": ["人力成本", "人效", "编制"],
+    "turnover_analysis": ["离职率", "流失", "预警"],
+    "org_analysis": ["组织架构", "部门分析"],
+    "budget": ["预算", "人力规划"],
+    "risk": ["风险", "合规风险"]
+  }
+}

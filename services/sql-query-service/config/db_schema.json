@@ -1,0 +1,226 @@
+{
+  "database": "hr_system",
+  "description": "人力资源管理系统数据库",
+  "tables": {
+    "employees": {
+      "name": "employees",
+      "name_cn": "员工表",
+      "description": "存储员工基本信息",
+      "fields": {
+        "id": {
+          "type": "INTEGER",
+          "primary_key": true,
+          "name_cn": "员工ID",
+          "description": "唯一标识"
+        },
+        "name": {
+          "type": "VARCHAR(100)",
+          "name_cn": "姓名",
+          "description": "员工姓名",
+          "searchable": true
+        },
+        "gender": {
+          "type": "VARCHAR(10)",
+          "name_cn": "性别",
+          "description": "男/女",
+          "enum": ["男", "女"],
+          "searchable": true
+        },
+        "age": {
+          "type": "INTEGER",
+          "name_cn": "年龄",
+          "description": "员工年龄",
+          "searchable": true
+        },
+        "department_id": {
+          "type": "INTEGER",
+          "name_cn": "部门ID",
+          "description": "所属部门",
+          "foreign_key": "departments.id"
+        },
+        "position": {
+          "type": "VARCHAR(100)",
+          "name_cn": "职位",
+          "description": "岗位名称",
+          "searchable": true
+        },
+        "salary": {
+          "type": "DECIMAL(10,2)",
+          "name_cn": "薪资",
+          "description": "月薪",
+          "searchable": true,
+          "sensitive": true
+        },
+        "hire_date": {
+          "type": "DATE",
+          "name_cn": "入职日期",
+          "description": "入职时间",
+          "searchable": true
+        },
+        "status": {
+          "type": "VARCHAR(20)",
+          "name_cn": "状态",
+          "description": "在职/离职/试用期",
+          "enum": ["在职", "离职", "试用期"],
+          "searchable": true
+        }
+      }
+    },
+    "departments": {
+      "name": "departments",
+      "name_cn": "部门表",
+      "description": "存储部门信息",
+      "fields": {
+        "id": {
+          "type": "INTEGER",
+          "primary_key": true,
+          "name_cn": "部门ID"
+        },
+        "name": {
+          "type": "VARCHAR(100)",
+          "name_cn": "部门名称",
+          "description": "部门名称",
+          "searchable": true
+        },
+        "manager_id": {
+          "type": "INTEGER",
+          "name_cn": "部门经理ID",
+          "description": "部门负责人",
+          "foreign_key": "employees.id"
+        }
+      }
+    },
+    "attendance": {
+      "name": "attendance",
+      "name_cn": "考勤表",
+      "description": "存储考勤记录",
+      "fields": {
+        "id": {
+          "type": "INTEGER",
+          "primary_key": true,
+          "name_cn": "记录ID"
+        },
+        "employee_id": {
+          "type": "INTEGER",
+          "name_cn": "员工ID",
+          "foreign_key": "employees.id"
+        },
+        "date": {
+          "type": "DATE",
+          "name_cn": "日期",
+          "searchable": true
+        },
+        "check_in": {
+          "type": "TIME",
+          "name_cn": "上班时间"
+        },
+        "check_out": {
+          "type": "TIME",
+          "name_cn": "下班时间"
+        },
+        "status": {
+          "type": "VARCHAR(20)",
+          "name_cn": "考勤状态",
+          "enum": ["正常", "迟到", "早退", "缺勤", "请假"],
+          "searchable": true
+        }
+      }
+    },
+    "performance": {
+      "name": "performance",
+      "name_cn": "绩效表",
+      "description": "存储绩效考核记录",
+      "fields": {
+        "id": {
+          "type": "INTEGER",
+          "primary_key": true,
+          "name_cn": "绩效ID"
+        },
+        "employee_id": {
+          "type": "INTEGER",
+          "name_cn": "员工ID",
+          "foreign_key": "employees.id"
+        },
+        "quarter": {
+          "type": "VARCHAR(10)",
+          "name_cn": "季度",
+          "description": "如：2024Q1",
+          "searchable": true
+        },
+        "score": {
+          "type": "DECIMAL(4,2)",
+          "name_cn": "绩效分数",
+          "description": "0-100分",
+          "searchable": true
+        },
+        "level": {
+          "type": "VARCHAR(20)",
+          "name_cn": "绩效等级",
+          "enum": ["A", "B", "C", "D"],
+          "searchable": true
+        }
+      }
+    },
+    "leaves": {
+      "name": "leaves",
+      "name_cn": "请假表",
+      "description": "存储请假记录",
+      "fields": {
+        "id": {
+          "type": "INTEGER",
+          "primary_key": true,
+          "name_cn": "请假ID"
+        },
+        "employee_id": {
+          "type": "INTEGER",
+          "name_cn": "员工ID",
+          "foreign_key": "employees.id"
+        },
+        "type": {
+          "type": "VARCHAR(20)",
+          "name_cn": "请假类型",
+          "enum": ["年假", "病假", "事假", "调休", "婚假", "产假"],
+          "searchable": true
+        },
+        "start_date": {
+          "type": "DATE",
+          "name_cn": "开始日期",
+          "searchable": true
+        },
+        "end_date": {
+          "type": "DATE",
+          "name_cn": "结束日期",
+          "searchable": true
+        },
+        "status": {
+          "type": "VARCHAR(20)",
+          "name_cn": "审批状态",
+          "enum": ["待审批", "已通过", "已拒绝"],
+          "searchable": true
+        }
+      }
+    }
+  },
+  "relations": [
+    {
+      "from": "employees.department_id",
+      "to": "departments.id",
+      "type": "many_to_one"
+    },
+    {
+      "from": "attendance.employee_id",
+      "to": "employees.id",
+      "type": "many_to_one"
+    },
+    {
+      "from": "performance.employee_id",
+      "to": "employees.id",
+      "type": "many_to_one"
+    },
+    {
+      "from": "leaves.employee_id",
+      "to": "employees.id",
+      "type": "many_to_one"
+    }
+  ]
+}
